@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Apply Omarchy's current palette to GTK3 without changing widget geometry."""
+from pathlib import Path
+import os,re,tomllib
+home=Path.home()
+state_home=Path(os.environ.get('XDG_STATE_HOME') or home/'.local/state')
+config_home=Path(os.environ.get('XDG_CONFIG_HOME') or home/'.config')
+palette=tomllib.loads((state_home/'omarchy/current/theme/colors.toml').read_text())
+def color(name, fallback):
+ value=palette.get(name,fallback)
+ if not isinstance(value,str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',value):raise ValueError('Invalid palette color: '+name)
+ return value
+bg=color('background','#2e3440');fg=color('foreground','#d8dee9');base=color('dark_background',bg)
+lighter=color('lighter_background',bg);accent=color('accent','#81a1c1');muted=color('dark_foreground',fg)
+# Pick legible text for the accent color in both light and dark themes.
+def luminance(c):
+ a=[int(c[i:i+2],16)/255 for i in (1,3,5)]
+ a=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in a]
+ return sum(v*w for v,w in zip(a,[.2126,.7152,.0722]))
+def contrast(a,b):
+ x,y=sorted([luminance(a),luminance(b)]);return (y+.05)/(x+.05)
+selected=max([bg,fg],key=lambda c:contrast(accent,c))
+roles={'theme_bg_color':bg,'theme_fg_color':fg,'theme_base_color':base,'theme_text_color':fg,'theme_selected_bg_color':accent,'theme_selected_fg_color':selected,'insensitive_bg_color':bg,'insensitive_fg_color':muted,'borders':lighter,'unfocused_borders':lighter,'warning_color':color('yellow',accent),'error_color':color('red',accent),'success_color':color('green',accent)}
+css='\n'.join('@define-color %s %s;'%(k,v) for k,v in roles.items())+'\n'
+css+=f'''
+window.background, dialog.background, .background {{ background-color: {bg}; color: {fg}; }}
+headerbar, .titlebar, toolbar, .toolbar {{ background-color: {lighter}; background-image: none; color: {fg}; }}
+.sidebar, placessidebar, placessidebar viewport, .sidebar list {{ background-color: {base}; color: {fg}; }}
+treeview.view, iconview.view, textview.view, textview text, .view {{ background-color: {base}; color: {fg}; }}
+entry, searchentry, spinbutton {{ background-color: {base}; color: {fg}; border-color: {lighter}; }}
+entry:focus, searchentry:focus {{ border-color: {accent}; }}
+button {{ background-color: {lighter}; background-image: none; color: {fg}; border-color: {lighter}; }}
+button:hover {{ background-color: {bg}; border-color: {accent}; }}
+button.suggested-action, button:checked, selection, .view:selected, treeview.view:selected, .sidebar row:selected {{ background-color: {accent}; color: {selected}; }}
+menu, popover, popover.background {{ background-color: {bg}; color: {fg}; }}
+menuitem:hover, menuitem:selected {{ background-color: {accent}; color: {selected}; }}
+*:disabled {{ color: {muted}; }}
+'''
+begin='/* omarchy-gtk3-palette begin */';end='/* omarchy-gtk3-palette end */'
+p=config_home/'gtk-3.0/gtk.css';p.parent.mkdir(parents=True,exist_ok=True)
+s=p.read_text() if p.exists() else ''
+s=re.sub(re.escape(begin)+r'.*?'+re.escape(end)+r'\n?', '',s,flags=re.S)
+s=s.rstrip()+'\n\n'+begin+'\n'+css+end+'\n'
+tmp=p.with_name('.gtk.css.tmp');tmp.write_text(s);tmp.chmod(0o644);os.replace(tmp,p)
+print('GTK3 palette updated')

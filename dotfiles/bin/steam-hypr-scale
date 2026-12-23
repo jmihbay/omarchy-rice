@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""Launch Steam at a fixed 200% UI scale on every monitor."""
+import os
+import sys
+
+
+def main():
+    if sys.argv[1:] == ["--print-scale"]:
+        print("2")
+        return
+    environment = os.environ.copy()
+    environment["GDK_SCALE"] = "2"
+    environment.pop("STEAM_FORCE_DESKTOPUI_SCALING", None)
+    os.execve("/usr/bin/steam", ["/usr/bin/steam", *sys.argv[1:]], environment)
+
+
+if __name__ == "__main__":
+    main()

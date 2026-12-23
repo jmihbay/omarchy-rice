@@ -1,0 +1,112 @@
+{
+  "position": "top",
+  "background": "none",
+  "layout": {
+    "center": [],
+    "centerBegin": [
+      {
+        "id": "omarchy.indicators"
+      }
+    ],
+    "centerEnd": [
+      {
+        "format": "HH:mm",
+        "formatAlt": "d MMMM 'W'ww yyyy",
+        "id": "omarchy.clock",
+        "verticalFormat": "HH\n—\nmm"
+      },
+      {
+        "cities": [
+          {
+            "name": "Moscow",
+            "zone": "Europe/Moscow"
+          },
+          {
+            "name": "Tokyo",
+            "zone": "Asia/Tokyo"
+          },
+          {
+            "name": "Los Angeles",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "name": "New York",
+            "zone": "America/New_York"
+          },
+          {
+            "name": "London",
+            "zone": "Europe/London"
+          }
+        ],
+        "id": "omarchy.elsewhen"
+      },
+      {
+        "id": "omarchy.tray"
+      },
+      {
+        "id": "omarchy.system-update"
+      }
+    ],
+    "left": [
+      {
+        "id": "omarchy.menu"
+      },
+      {
+        "id": "omarchy.workspaces"
+      },
+      {
+        "id": "io.github.poctek.hyprland-submap"
+      },
+      {
+        "id": "omarchy.spacer"
+      },
+      {
+        "id": "jmihbay.nerd-active-window"
+      }
+    ],
+    "right": [
+      {
+        "id": "crueber.agent-meters",
+        "providerOrder": "openrouter,opencode,grok,codex,claude"
+      },
+      {
+        "id": "omarchy.keyboard-layout"
+      },
+      {
+        "id": "jmihbay.amneziavpn"
+      },
+      {
+        "id": "rdf.notes"
+      },
+      {
+        "id": "omarchy.agents"
+      },
+      {
+        "id": "omarchy.bluetooth"
+      },
+      {
+        "id": "omarchy.network"
+      },
+      {
+        "id": "omarchy.mv7plus"
+      },
+      {
+        "id": "omarchy.audio"
+      },
+      {
+        "id": "omarchy.microphone"
+      },
+      {
+        "id": "omarchy.monitor"
+      },
+      {
+        "id": "omarchy.power"
+      }
+    ],
+    "tray": [
+      {
+        "id": "superwhisper.panel"
+      }
+    ]
+  }
+}
